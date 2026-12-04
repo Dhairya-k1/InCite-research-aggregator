@@ -27,7 +27,7 @@ class RAGEngine:
         self.client = genai.Client(api_key=api_key)
         
         # No 'models/' prefix for the new SDK
-        self.model_name = 'gemini-3.8-flash'
+        self.model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
     def answer_query(self, query: str, top_k_retrieval: int = 10, top_k_rerank: int = 4) -> Dict[str, Any]:
         """

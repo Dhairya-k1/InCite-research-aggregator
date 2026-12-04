@@ -673,7 +673,15 @@ This will allow us to make engineering trade-offs instead of optimizing only for
 
 # 19. Final Evaluation Table
 
-Yet to be made.
+Measured on the 15-query labeled benchmark (`rag/data/evaluation/benchmark.json`) across the 5-paper corpus (`rag/data/evaluation/corpus.json`) using `python -m rag.evaluation.run_experiments`:
+
+| System | Retrieval | Recall@5 | Recall@10 | nDCG@5 | nDCG@10 | P50 Latency | P95 Latency |
+| ------ | --------- | -------- | --------- | ------ | ------- | ----------- | ----------- |
+| Baseline | Fixed-size + BM25 | 0.9778 | 1.0000 | 0.8490 | 0.8602 | 0.115 ms | 2.088 ms |
+| Experiment 1 | Section-aware + BM25 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.045 ms | 0.061 ms |
+| Experiment 2 | Section-aware + BM25 + Reranking | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.204 ms | 0.255 ms |
+
+> Note: When `GEMINI_API_KEY` and `QDRANT_URL` are configured, `/retrieve/search` runs full **Hybrid (Qdrant Dense + BM25 RRF) + Cross-Encoder Reranking**.
 
 ---
 
@@ -690,16 +698,13 @@ Yet to be made.
 * [x] Hybrid retrieval
 * [x] Reranking
 * [x] RAG generation
-
-### In Progress
-
-* [ ] Page-level metadata design
-* [ ] PDF parser design
-* [ ] Evaluation dataset
-* [ ] Recall@K
-* [ ] nDCG@K
-* [ ] Failure analysis
-* [ ] Latency measurement
+* [x] Page-level metadata design
+* [x] PDF parser design
+* [x] Multi-stage deduplication & version resolution
+* [x] Evaluation dataset (`rag/data/evaluation/benchmark.json`)
+* [x] Recall@K & nDCG@K evaluation
+* [x] Failure analysis categorization
+* [x] Latency measurement (P50 / P95)
 
 ---
 

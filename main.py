@@ -11,6 +11,16 @@ from backend.api.routes import api_router
 from backend.api.papers import router as papers_router
 from backend.api.search import router as search_router
 from backend.api.chat import router as chat_router
+from backend.api.ingestion import router as ingestion_router
+from backend.api.evidence import router as evidence_router
+from backend.api.health import router as health_router
+from backend.api.processing import router as processing_router
+from backend.api.indexing import router as indexing_router
+from backend.api.retrieval import router as retrieval_router
+from backend.api.evaluation import router as evaluation_router
+from backend.api.experiments import router as experiments_router
+from backend.api.jobs import router as jobs_router
+from backend.observability import observe_request
 
 logging.basicConfig(
     level=logging.INFO,
@@ -20,8 +30,20 @@ logger = logging.getLogger("research_platform")
 
 
 async def seed_initial_data():
-    """Seeds sample research papers on initial run."""
+    """Seeds default sources and sample research papers on initial run."""
+    from sqlalchemy import select
+    from backend.database.models import Source
+
     async with AsyncSessionLocal() as db:
+        for name, url in (
+            ("arxiv", "https://export.arxiv.org/api/query"),
+            ("openalex", "https://api.openalex.org/works"),
+        ):
+            src = (await db.execute(select(Source).where(Source.name == name))).scalars().first()
+            if not src:
+                db.add(Source(name=name, base_url=url))
+        await db.commit()
+
         existing = await paper_service.list_papers(db, page=1, limit=1)
         if existing.total == 0:
             logger.info("Seeding initial research papers...")
@@ -93,6 +115,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.middleware("http")(observe_request)
 
 # Endpoints:
 # GET  /papers
@@ -104,6 +127,15 @@ app.add_middleware(
 app.include_router(papers_router)
 app.include_router(search_router)
 app.include_router(chat_router)
+app.include_router(ingestion_router)
+app.include_router(evidence_router)
+app.include_router(health_router)
+app.include_router(processing_router)
+app.include_router(indexing_router)
+app.include_router(retrieval_router)
+app.include_router(evaluation_router)
+app.include_router(experiments_router)
+app.include_router(jobs_router)
 
 
 if __name__ == "__main__":

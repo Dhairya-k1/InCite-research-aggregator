@@ -14,6 +14,13 @@ from backend.api.schemas import (
 logger = logging.getLogger("research_platform.paper_service")
 
 
+def _max_published_cutoff() -> datetime:
+    """Return end-of-today in UTC (naive) to exclude future-dated journal issues."""
+    return datetime.now(timezone.utc).replace(
+        tzinfo=None, hour=23, minute=59, second=59, microsecond=999999
+    )
+
+
 class PaperService:
     """Domain service for research papers, versions, and news."""
 
@@ -80,31 +87,23 @@ class PaperService:
         search: Optional[str] = None
     ) -> PaginatedPapersResponse:
         """Paginated list of papers with search/filter support."""
-        query = select(Paper).options(
-            selectinload(Paper.author_associations).selectinload(PaperAuthor.author)
+        filters = [Paper.published_at <= _max_published_cutoff()]
+        if source:
+            filters.append(Paper.source == source)
+        if category:
+            filters.append(Paper.primary_category == category)
+        if search:
+            pattern = f"%{search}%"
+            filters.append(or_(Paper.title.ilike(pattern), Paper.abstract.ilike(pattern)))
+
+        query = (
+            select(Paper)
+            .options(selectinload(Paper.author_associations).selectinload(PaperAuthor.author))
+            .where(*filters)
         )
 
-        if source:
-            query = query.where(Paper.source == source)
-        if category:
-            query = query.where(Paper.primary_category == category)
-        if search:
-            pattern = f"%{search}%"
-            query = query.where(
-                or_(Paper.title.ilike(pattern), Paper.abstract.ilike(pattern))
-            )
-
         # Count total
-        count_query = select(func.count(Paper.id))
-        if source:
-            count_query = count_query.where(Paper.source == source)
-        if category:
-            count_query = count_query.where(Paper.primary_category == category)
-        if search:
-            pattern = f"%{search}%"
-            count_query = count_query.where(
-                or_(Paper.title.ilike(pattern), Paper.abstract.ilike(pattern))
-            )
+        count_query = select(func.count(Paper.id)).where(*filters)
 
         total_res = await db.execute(count_query)
         total = total_res.scalar() or 0
@@ -148,6 +147,7 @@ class PaperService:
         query = (
             select(Paper)
             .options(selectinload(Paper.author_associations).selectinload(PaperAuthor.author))
+            .where(Paper.published_at <= _max_published_cutoff())
             .order_by(desc(Paper.published_at))
             .limit(limit)
         )
@@ -156,22 +156,19 @@ class PaperService:
         return [self._to_contract(p) for p in papers]
 
     async def get_paper_news(self, db: AsyncSession, paper_id: str) -> List[PaperNewsItem]:
-        """Generates research highlights & news for a paper."""
+        """Builds a transparent news-style summary from stored paper metadata."""
         paper = await self.get_paper_by_id(db, paper_id)
         if not paper:
             return []
 
-        return [
-            PaperNewsItem(
-                headline=f"Key Findings: Breakthrough in {paper.title[:50]}",
-                summary=(
-                    f"New research reported under '{paper.title}' introduces significant methodology "
-                    f"improvements with measurable efficiency gains in {paper.primary_category or 'AI'}."
-                ),
-                significance_score=0.92,
-                published_at=paper.published_at
-            )
-        ]
+        abstract = (paper.abstract or "Abstract not available.").strip()
+        summary = abstract if len(abstract) <= 420 else abstract[:417].rsplit(" ", 1)[0] + "..."
+        return [PaperNewsItem(
+            headline=f"Research Brief: {paper.title[:80]}",
+            summary=summary,
+            significance_score=0.0,
+            published_at=paper.published_at
+        )]
 
     async def upsert_paper(
         self,
@@ -184,7 +181,11 @@ class PaperService:
         authors_data: Optional[List[Dict[str, Any]]] = None,
         version: int = 1,
         doi: Optional[str] = None,
-        primary_category: Optional[str] = None
+        primary_category: Optional[str] = None,
+        pdf_url: Optional[str] = None,
+        citation_count: int = 0,
+        source_id: Optional[int] = None,
+        diff_summary: Optional[str] = None,
     ) -> Paper:
         query = select(Paper).where(Paper.paper_id == paper_id)
         res = await db.execute(query)
@@ -197,9 +198,11 @@ class PaperService:
                 abstract=abstract,
                 published_at=published_at,
                 source=source,
+                source_id=source_id,
                 version=version,
                 doi=doi,
-                primary_category=primary_category
+                primary_category=primary_category,
+                citation_count=citation_count,
             )
             db.add(paper)
             await db.flush()
@@ -210,9 +213,40 @@ class PaperService:
                 version_number=version,
                 title=title,
                 abstract=abstract,
+                pdf_url=pdf_url,
+                diff_summary=diff_summary,
                 published_at=published_at
             )
             db.add(v1)
+        else:
+            # Keep the canonical row on the newest source revision while preserving history.
+            if version >= (paper.version or 1):
+                paper.title = title
+                paper.abstract = abstract or paper.abstract
+                paper.published_at = published_at
+            paper.version = max(paper.version or 1, version)
+            paper.doi = doi or paper.doi
+            paper.primary_category = primary_category or paper.primary_category
+            paper.citation_count = max(paper.citation_count or 0, citation_count or 0)
+            if source_id and not paper.source_id:
+                paper.source_id = source_id
+            version_query = select(PaperVersion).where(
+                PaperVersion.paper_id == paper.id,
+                PaperVersion.version_number == version,
+            )
+            version_row = (await db.execute(version_query)).scalars().first()
+            if not version_row:
+                db.add(PaperVersion(
+                    paper_id=paper.id,
+                    version_number=version,
+                    title=title,
+                    abstract=abstract,
+                    pdf_url=pdf_url,
+                    diff_summary=diff_summary or f"Revision v{version} ingested",
+                    published_at=published_at,
+                ))
+            elif pdf_url and not version_row.pdf_url:
+                version_row.pdf_url = pdf_url
 
         if authors_data:
             for idx, a in enumerate(authors_data):

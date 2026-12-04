@@ -1,0 +1,57 @@
+[
+  {
+    "paper_id": "arxiv:1706.03762",
+    "title": "Attention Is All You Need",
+    "authors": ["Ashish Vaswani", "Noam Shazeer", "Niki Parmar", "Jakob Uszkoreit"],
+    "source": "arxiv",
+    "version": 7,
+    "published_at": "2017-06-12T00:00:00Z",
+    "primary_category": "cs.CL",
+    "doi": "10.48550/arXiv.1706.03762",
+    "text": "Abstract\nThe dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.\n\n1. Introduction\nRecurrent neural networks, long short-term memory and gated recurrent neural networks in particular, have been firmly established as state of the art approaches in sequence modeling. Recurrent models factor computation along symbol positions, which precludes parallelization within training examples.\n\n3. Methodology\nThe Transformer follows an encoder-decoder architecture using stacked self-attention and point-wise, fully connected layers. An attention function maps a query and a set of key-value pairs to an output. We compute Scaled Dot-Product Attention by dividing dot products by sqrt(d_k). Multi-head attention allows the model to jointly attend to information from different representation subspaces at different positions using h = 8 parallel attention heads. Positional encodings use sine and cosine functions of different frequencies.\n\n4. Experiments\nWe trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs and WMT 2014 English-French dataset with 36M sentences. Training took 3.5 days on 8 P100 GPUs using the Adam optimizer with warmup_steps=4000.\n\n5. Results\nOn the WMT 2014 English-to-German translation task, the big Transformer model achieves 28.4 BLEU, improving over the existing best results by more than 2 BLEU points. On WMT 2014 English-to-French, our big model establishes a new single-model state-of-the-art BLEU score of 41.8.\n\n6. Conclusion\nWe presented the Transformer, the first sequence transduction model based entirely on attention, replacing recurrent layers with multi-headed self-attention."
+  },
+  {
+    "paper_id": "arxiv:2205.14135",
+    "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+    "authors": ["Tri Dao", "Daniel Y. Fu", "Christopher Re"],
+    "source": "arxiv",
+    "version": 2,
+    "published_at": "2022-05-27T00:00:00Z",
+    "primary_category": "cs.LG",
+    "doi": "10.48550/arXiv.2205.14135",
+    "text": "Abstract\nTransformers are slow and memory-hungry on long sequences, since the time and memory complexity of self-attention are quadratic in sequence length. We propose FlashAttention, an IO-aware exact attention algorithm that uses tiling to reduce the number of memory reads and writes between GPU high bandwidth memory (HBM) and GPU on-chip SRAM.\n\n1. Introduction\nMost attention implementations materialize the full N x N attention matrix to HBM, incurring O(N^2) HBM accesses. Modern GPUs have much faster on-chip SRAM than HBM, making standard attention memory-bandwidth bound rather than compute bound.\n\n3. Methodology\nFlashAttention splits the input matrices Q, K, V into blocks and loads them from HBM to fast on-chip SRAM. By keeping running softmax normalization statistics (m(x) and l(x)) per block, we compute exact attention in a single fused CUDA kernel without ever materializing the large N x N attention matrix in HBM. In the backward pass, we recompute the attention matrix on-chip from the stored normalization statistics.\n\n4. Experiments\nWe benchmark FlashAttention on BERT-large, GPT-2, and Long Range Arena (LRA) benchmarks on A100 GPUs. We evaluate wall-clock training speedup and HBM memory footprint across sequence lengths from 512 to 64K tokens.\n\n5. Results\nFlashAttention trains BERT-large 15% faster than the MLPerf 1.1 record, achieves 3x speedup on GPT-2, and enables 2.4x speedup on Long-Range Arena while reducing memory complexity from quadratic O(N^2) to linear O(N) in sequence length.\n\n6. Conclusion\nIO-aware tiling unlocks exact attention at much longer context lengths without approximation."
+  },
+  {
+    "paper_id": "arxiv:2005.11401",
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "authors": ["Patrick Lewis", "Ethan Perez", "Aleksandra Piktus"],
+    "source": "arxiv",
+    "version": 4,
+    "published_at": "2020-05-22T00:00:00Z",
+    "primary_category": "cs.CL",
+    "doi": "10.48550/arXiv.2005.11401",
+    "text": "Abstract\nLarge pre-trained language models store factual knowledge in their parameters, but their ability to access and precisely manipulate knowledge is still limited. We explore Retrieval-Augmented Generation (RAG) models that combine pre-trained parametric and non-parametric memory for language generation.\n\n1. Introduction\nParametric-only models cannot easily expand or revise their memory, can produce hallucinations, and do not provide provenance for their decisions. Hybrid models that combine Dense Passage Retrieval (DPR) with sequence-to-sequence generators address these limitations.\n\n3. Methodology\nWe define two RAG formulations: RAG-Sequence uses the same retrieved document to generate the entire sequence, whereas RAG-Token can marginalize over different latent passages for each generated token. The non-parametric memory is a dense vector index of Wikipedia passages searched via Maximum Inner Product Search (MIPS) using FAISS, paired with a BART-large generator.\n\n4. Experiments\nWe evaluate RAG on Natural Questions, TriviaQA, WebQuestions, CuratedTrec, MS-MARCO NLG, and FEVER fact verification using a 21M-passage Wikipedia dump.\n\n5. Results\nRAG sets new state-of-the-art results on three open-domain QA tasks (44.5 EM on Natural Questions and 56.8 EM on TriviaQA) and generates more specific, diverse, and factual language than parametric-only BART.\n\n6. Conclusion\nCombining parametric BART generation with non-parametric Wikipedia retrieval improves factuality and enables hot-swapping knowledge without retraining."
+  },
+  {
+    "paper_id": "arxiv:2106.09685",
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "authors": ["Edward J. Hu", "Yelong Shen", "Phillip Wallis"],
+    "source": "arxiv",
+    "version": 2,
+    "published_at": "2021-06-17T00:00:00Z",
+    "primary_category": "cs.CL",
+    "doi": "10.48550/arXiv.2106.09685",
+    "text": "Abstract\nFull fine-tuning of large language models like GPT-3 175B is prohibitively expensive because each downstream task requires storing a separate full checkpoint. We propose Low-Rank Adaptation (LoRA), which freezes pre-trained model weights and injects trainable rank decomposition matrices into each Transformer layer.\n\n1. Introduction\nAdapters introduce inference latency because they add sequential layers, and prefix-tuning reduces usable sequence length. LoRA overcomes both issues by parameterizing weight updates as low-rank decompositions that can be merged directly into the base weights before deployment.\n\n3. Methodology\nFor a pre-trained weight matrix W0, LoRA constrains its update by representing it with a low-rank decomposition W0 + delta_W = W0 + BA, where B is d x r and A is r x k with rank r << min(d, k). During training, W0 is frozen and only A and B receive gradient updates. We apply LoRA specifically to the query (W_q) and value (W_v) projection matrices in self-attention.\n\n4. Experiments\nWe evaluate LoRA on RoBERTa, DeBERTa, GPT-2, and GPT-3 175B across GLUE, WikiSQL, MNLI, and SAMSum summarization benchmarks.\n\n5. Results\nOn GPT-3 175B, LoRA reduces the number of trainable parameters by 10,000x and GPU memory requirement by 3x compared to full fine-tuning, while matching or outperforming full fine-tuning with zero additional inference latency.\n\n6. Conclusion\nLow-rank adaptation makes fine-tuning hundred-billion-parameter models practical on modest hardware without inference overhead."
+  },
+  {
+    "paper_id": "arxiv:2211.17192",
+    "title": "Fast Inference from Transformers via Speculative Decoding",
+    "authors": ["Yaniv Leviathan", "Matan Kalman", "Yossi Matias"],
+    "source": "arxiv",
+    "version": 1,
+    "published_at": "2022-11-30T00:00:00Z",
+    "primary_category": "cs.LG",
+    "doi": "10.48550/arXiv.2211.17192",
+    "text": "Abstract\nAutoregressive decoding from large Transformer models is slow because generating each token requires a full forward pass, making decoding memory-bandwidth bound. We introduce Speculative Decoding, an algorithm to sample from autoregressive models faster without any changes to the output distribution.\n\n1. Introduction\nMany tokens in natural language are easy to predict and do not require the full capacity of a 70B+ target model. Evaluating a batch of K candidate tokens in parallel takes nearly the same latency as evaluating a single token.\n\n3. Methodology\nSpeculative Decoding uses a small, fast draft model M_q to autoregressively propose gamma candidate tokens, then evaluates all gamma+1 positions in parallel using the target model M_p. Using speculative sampling (rejection sampling), each draft token is accepted with probability min(1, p(x)/q(x)) and rejected tokens are resampled from an adjusted residual distribution, guaranteeing mathematically identical output distribution to M_p.\n\n4. Experiments\nWe test Speculative Decoding on T5-XXL (11B) paired with T5-Small (77M) on WMT EnDe translation and CNN/DailyMail summarization tasks.\n\n5. Results\nSpeculative Decoding achieves 2x to 3x wall-clock speedup on T5-XXL without retraining the target model and with exact preservation of the target model output distribution.\n\n6. Conclusion\nPairing a lightweight draft model with parallel target verification accelerates LLM inference without sacrificing generation quality."
+  }
+]

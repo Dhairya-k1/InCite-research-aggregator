@@ -1,0 +1,107 @@
+[
+  {
+    "query": "What BLEU score did the big Transformer achieve on WMT 2014 English-to-German?",
+    "paper_id": "arxiv:1706.03762",
+    "expected_section": "Results",
+    "evidence_phrase": "28.4 BLEU",
+    "category": "Results"
+  },
+  {
+    "query": "How many parallel attention heads h are used in Multi-head attention in the Transformer?",
+    "paper_id": "arxiv:1706.03762",
+    "expected_section": "Methodology",
+    "evidence_phrase": "h = 8 parallel attention heads",
+    "category": "Architecture"
+  },
+  {
+    "query": "What dataset and hardware were used to train the Transformer model?",
+    "paper_id": "arxiv:1706.03762",
+    "expected_section": "Experiments",
+    "evidence_phrase": "8 P100 GPUs",
+    "category": "Experimental setup"
+  },
+  {
+    "query": "How does FlashAttention avoid materializing the N x N attention matrix in HBM?",
+    "paper_id": "arxiv:2205.14135",
+    "expected_section": "Methodology",
+    "evidence_phrase": "on-chip SRAM",
+    "category": "Methodology"
+  },
+  {
+    "query": "What memory complexity reduction and BERT-large speedup does FlashAttention achieve?",
+    "paper_id": "arxiv:2205.14135",
+    "expected_section": "Results",
+    "evidence_phrase": "15% faster",
+    "category": "Results"
+  },
+  {
+    "query": "Why are standard attention implementations slow on GPUs?",
+    "paper_id": "arxiv:2205.14135",
+    "expected_section": "Introduction",
+    "evidence_phrase": "memory-bandwidth bound",
+    "category": "Limitations"
+  },
+  {
+    "query": "What is the difference between RAG-Sequence and RAG-Token formulations?",
+    "paper_id": "arxiv:2005.11401",
+    "expected_section": "Methodology",
+    "evidence_phrase": "RAG-Sequence",
+    "category": "Methodology"
+  },
+  {
+    "query": "What open-domain QA scores did RAG achieve on Natural Questions and TriviaQA?",
+    "paper_id": "arxiv:2005.11401",
+    "expected_section": "Results",
+    "evidence_phrase": "44.5 EM",
+    "category": "Results"
+  },
+  {
+    "query": "Which Wikipedia dump and datasets were used to evaluate RAG?",
+    "paper_id": "arxiv:2005.11401",
+    "expected_section": "Experiments",
+    "evidence_phrase": "21M-passage Wikipedia",
+    "category": "Dataset"
+  },
+  {
+    "query": "Which weight matrices in self-attention does LoRA adapt with low-rank decomposition?",
+    "paper_id": "arxiv:2106.09685",
+    "expected_section": "Methodology",
+    "evidence_phrase": "W_q",
+    "category": "Methodology"
+  },
+  {
+    "query": "By how much does LoRA reduce trainable parameters and GPU memory on GPT-3 175B?",
+    "paper_id": "arxiv:2106.09685",
+    "expected_section": "Results",
+    "evidence_phrase": "10,000x",
+    "category": "Results"
+  },
+  {
+    "query": "Why do adapters and prefix-tuning have drawbacks compared to LoRA?",
+    "paper_id": "arxiv:2106.09685",
+    "expected_section": "Introduction",
+    "evidence_phrase": "inference latency",
+    "category": "Contributions"
+  },
+  {
+    "query": "How does Speculative Decoding guarantee an identical output distribution to the target model?",
+    "paper_id": "arxiv:2211.17192",
+    "expected_section": "Methodology",
+    "evidence_phrase": "rejection sampling",
+    "category": "Methodology"
+  },
+  {
+    "query": "What draft and target model sizes were evaluated for Speculative Decoding?",
+    "paper_id": "arxiv:2211.17192",
+    "expected_section": "Experiments",
+    "evidence_phrase": "T5-Small (77M)",
+    "category": "Experimental setup"
+  },
+  {
+    "query": "What wall-clock speedup does Speculative Decoding achieve on T5-XXL?",
+    "paper_id": "arxiv:2211.17192",
+    "expected_section": "Results",
+    "evidence_phrase": "2x to 3x",
+    "category": "Results"
+  }
+]

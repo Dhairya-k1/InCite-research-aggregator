@@ -32,12 +32,14 @@ class RAGSource(BaseModel):
     paper_id: str
     section: Optional[str] = None
     page: Optional[int] = None
+    snippet: Optional[str] = None
 
 
 class RAGResponse(BaseModel):
     #RAG chat response contract.
     answer: str
     sources: List[RAGSource] = Field(default_factory=list)
+    latency_ms: Optional[dict] = None
 
 class AuthorDetail(BaseModel):
     author_id: str

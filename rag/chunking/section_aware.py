@@ -11,9 +11,9 @@ class SectionAwareChunker(BaseChunker):
     def __init__(self, max_chunk_size: int = 1500, overlap: int = 200):
         self.max_chunk_size = max_chunk_size
         self.overlap = overlap
-        # Regex to catch common academic sections (e.g., "1. Introduction", "Abstract", "IV. Methodology")
+        # Regex to catch common academic section header lines (e.g., "1. Introduction", "Abstract", "IV. Methodology")
         self.section_pattern = re.compile(
-            r'^(?:[0-9]+\.?|[I|V|X]+\.?\s*)?(Abstract|Introduction|Related Work|Background|Methodology|Methods|Experiments|Results|Discussion|Conclusion|References)\b', 
+            r'^(?:[0-9]+\.?\s*|[IVX]+\.?\s*)?(Abstract|Introduction|Related Work|Background|Methodology|Methods|Experiments|Results|Discussion|Conclusion|References)\s*$',
             re.IGNORECASE | re.MULTILINE
         )
 
@@ -23,15 +23,16 @@ class SectionAwareChunker(BaseChunker):
         words = section_text.split()
         
         # Approximating tokens/chars to avoid massive arrays; simple word batching for speed
-        words_per_chunk = self.max_chunk_size // 5 # approx 5 chars per word
-        word_overlap = self.overlap // 5
-        
+        words_per_chunk = max(1, self.max_chunk_size // 5)  # approx 5 chars per word
+        word_overlap = min(words_per_chunk - 1, max(0, self.overlap // 5))
+        step = max(1, words_per_chunk - word_overlap)
+
         start = 0
         sub_index = 0
         while start < len(words):
             end = start + words_per_chunk
             chunk_text = " ".join(words[start:end])
-            
+
             chunks.append(Chunk(
                 chunk_id=f"{metadata.paper_id}_sec_{base_index}_{sub_index}",
                 paper_id=metadata.paper_id,
@@ -40,9 +41,11 @@ class SectionAwareChunker(BaseChunker):
                 section=section_name,
                 strategy="section-aware"
             ))
-            start += (words_per_chunk - word_overlap)
+            if end >= len(words):
+                break
+            start += step
             sub_index += 1
-            
+
         return chunks
 
     def chunk(self, text: str, metadata: PaperMetadata) -> List[Chunk]:
