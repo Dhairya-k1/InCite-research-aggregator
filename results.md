@@ -6,7 +6,7 @@ The test suite was executed using `pytest -v`.
 |---|---:|---|
 | API | 1 | Passed |
 | Chunking | 2 | Passed |
-| Evaluation | 7 | Passed |
+| Evaluation | 8 | Passed |
 | Ingestion | 9 | Passed |
 | Retrieval | 2 | Passed |
 | **Total** | **22** | **All passed** |
